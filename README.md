@@ -30,8 +30,9 @@ npm test        # node --test over engine + content validation (no deps needed)
 | file | responsibility |
 |---|---|
 | `js/engine.js` | pure rules: ledger (PRD §11), decision resolution, weighted cart picker, report builder |
-| `js/data.js` | all authored content: 8 customers, 18 hand-written carts, rank ladder, one-liner pools |
-| `js/sprites.js` | parameterized 24×24 pixel-face renderer (one base sprite, expressions swap) |
+| `js/data.js` | all authored content: 8 customers, 20 hand-written carts, rank ladder, one-liner pools |
+| `js/sprites.js` | parameterized pixel people — 24×24 faces, 24×48 bodies, walk cycle, censor mosaics, flush |
+| `js/scene.js` | the storefront strip: sliding doors, cart corral, the sedan, walk-in/walk-out choreography |
 | `js/main.js` | DOM wiring only — no game rules live here |
 
 Everything reads from the Cart shape and writes to the Ledger shape defined in the
