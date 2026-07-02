@@ -8,6 +8,7 @@
   const E = window.DGS_ENGINE;
   const D = window.DGS_DATA;
   const S = window.DGS_SPRITES;
+  const SCENE = window.DGS_SCENE;
 
   const POOLS = { rankBands: D.RANK_BANDS, zingers: D.ZINGERS };
 
@@ -25,6 +26,7 @@
   };
 
   const el = {
+    scene: $('scene'),
     face: $('face'),
     counter: $('customer-counter'),
     name: $('customer-name'),
@@ -176,10 +178,12 @@
 
   function nextCustomer() {
     hideStamp();
+    flushToken++; // cancel any in-flight flush animation
     currentCart = E.pickNextCart(D.CARTS, history, Math.random, E.EARLY_WEIGHTS);
     history.push(currentCart.id);
     currentCustomer = customersById[currentCart.customerId];
     updateCounter(ledger.customersProcessed + 1);
+    SCENE.setCustomer(currentCustomer.look);
     renderCustomer();
     renderCart();
     renderReceipt();
@@ -204,6 +208,14 @@
     el.bubble.textContent = reaction.line;
     el.bubble.classList.remove('hidden');
     showStamp(action);
+    SCENE.react(action, reaction.face);
+    if (action === 'flag') {
+      // D12: they shake, they redden, they remember
+      el.face.classList.remove('shake');
+      void el.face.offsetWidth; // restart the animation
+      el.face.classList.add('shake');
+      animateFlush(currentCustomer.look, reaction.face);
+    }
     // on stacked layouts the reaction plays at the top — bring it into view
     if (window.innerWidth <= 640) window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -216,10 +228,27 @@
     reactionTimer = setTimeout(nextCustomer, reactionDuration(reaction.line));
   }
 
+  // Redraws the closeup with rising flush; token-guarded so a new customer
+  // cancels a stale animation mid-ramp.
+  let flushToken = 0;
+  function animateFlush(look, faceKey) {
+    const token = ++flushToken;
+    const start = performance.now();
+    const DUR = 900;
+    (function step(ts) {
+      if (token !== flushToken) return;
+      const t = Math.min(1, (ts - start) / DUR);
+      S.drawFace(el.face, look, faceKey, t);
+      if (t < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
   function clockIn() {
     ledger = E.makeLedger();
     history = [];
     lastReport = null;
+    SCENE.init(el.scene);
+    SCENE.reset();
     showScreen('shift');
     nextCustomer();
   }
