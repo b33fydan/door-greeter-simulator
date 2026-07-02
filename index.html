@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door Greeter Simulator — A Cheep-Mart Experience</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="screen-title" class="screen">
+    <div class="big-sign">
+      <span class="sign-word">CHEEP<span class="sign-star">✦</span>MART</span>
+    </div>
+    <h1 class="title-h1">DOOR GREETER SIMULATOR</h1>
+    <p class="tagline">Receipts don’t check themselves.</p>
+    <button id="btn-clock-in" class="btn btn-big">CLOCK IN</button>
+    <p class="fine-print">A Cheep-Mart Experience. Shifts are unpaid. The door is a mirror.</p>
+  </div>
+
+  <div id="screen-shift" class="screen hidden">
+    <header class="topbar">
+      <span class="topbar-sign">CHEEP<span class="sign-star">✦</span>MART
+        <span class="station">· DOOR 2 · GREETER STATION</span></span>
+      <span id="customer-counter" class="counter">CUSTOMER #1</span>
+    </header>
+    <div class="fluoro" aria-hidden="true"></div>
+
+    <section class="customer-zone">
+      <canvas id="face" width="192" height="192" role="img" aria-label="customer"></canvas>
+      <div class="customer-meta">
+        <div id="customer-name" class="customer-name"></div>
+        <div id="customer-gimmick" class="customer-gimmick"></div>
+        <div id="bubble" class="bubble hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="panel cart-panel">
+        <h2 class="panel-title">IN THE CART</h2>
+        <ul id="cart-items" class="cart-items"></ul>
+      </div>
+      <div class="panel receipt-panel">
+        <div id="receipt" class="receipt"></div>
+      </div>
+      <div id="stamp" class="stamp hidden"></div>
+    </section>
+
+    <footer class="decision-bar">
+      <button id="btn-approve" class="btn btn-approve">APPROVE <span class="key-hint">[A]</span></button>
+      <button id="btn-flag" class="btn btn-flag">FLAG <span class="key-hint">[F]</span></button>
+      <button id="btn-clock-out" class="btn-link">clock out →</button>
+    </footer>
+  </div>
+
+  <div id="screen-report" class="screen hidden">
+    <div id="report-card" class="report-card"></div>
+    <div class="report-actions">
+      <button id="btn-save" class="btn">SAVE REPORT</button>
+      <button id="btn-again" class="btn btn-big">NEXT SHIFT</button>
+    </div>
+  </div>
+
+<script src="js/engine.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
