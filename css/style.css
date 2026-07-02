@@ -369,8 +369,24 @@ body {
 
 #screen-report {
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 18px;
+}
+
+/* auto-margin centering: centers when there's room, scrolls (instead of
+   clipping the card's header) when there isn't */
+#screen-report .report-card { margin-top: auto; }
+#screen-report .report-actions { margin-bottom: auto; padding-bottom: 12px; }
+
+.rc-fired {
+  background: var(--red);
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 10px 14px;
+  border-bottom: 4px solid var(--red-deep);
 }
 
 .report-card {
@@ -445,6 +461,14 @@ body {
   .panels { grid-template-columns: 1fr; }
   .customer-zone { flex-direction: column; align-items: center; text-align: center; min-height: 0; }
   .bubble::before { display: none; }
-  .decision-bar { flex-wrap: wrap; }
+  .decision-bar {
+    flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-top: 2px solid rgba(38, 32, 25, 0.25);
+    padding-bottom: 14px;
+  }
   .decision-bar .btn { flex: 1; }
 }

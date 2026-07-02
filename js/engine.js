@@ -92,9 +92,11 @@
     const lastId = historyIds[historyIds.length - 1];
     const notLast = candidates.filter((c) => c.id !== lastId);
     if (notLast.length > 0) candidates = notLast;
+    // Pick among the few least-recently-seen so within-flavor order never
+    // settles into a predictable rotation.
     const scored = candidates.map((c) => ({ c, seen: historyIds.lastIndexOf(c.id) }));
-    const oldest = Math.min.apply(null, scored.map((s) => s.seen));
-    const best = scored.filter((s) => s.seen === oldest);
+    scored.sort((a, b) => a.seen - b.seen);
+    const best = scored.slice(0, Math.min(scored.length, 3));
     return best[Math.floor(rng() * best.length)].c;
   }
 

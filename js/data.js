@@ -129,14 +129,14 @@
 
   {
     const items = [
-      { name: 'Cat Cuisine (Identical Can)', qty: 12, price: 0.89, icon: '🐟' },
+      { name: 'Cat Cuisine (Fish? Flavor)', qty: 12, price: 0.89, icon: '🐟' },
       { name: 'Lint Roller', qty: 1, price: 3.29, icon: '🧹' },
     ];
     cart({
       id: 'c-catfood', flavor: 'clean', customerId: 'speedrunner',
       items, receipt: receiptOf(items), correctAction: 'approve', tags: [],
       reactionApprove: { face: 'approvedNormal', line: 'The cat knows what she did. MOVE— sorry. Thank you.' },
-      reactionFlag: { face: 'flaggedConfused', line: 'Which of the TWELVE IDENTICAL CANS concerns you. Pick one. I’m late.' },
+      reactionFlag: { face: 'flaggedConfused', line: 'Which can. Pick a can. I’m late.' },
     });
   }
 
@@ -299,6 +299,29 @@
     });
   }
 
+  {
+    cart({
+      id: 'x-empty', flavor: 'cursed', customerId: 'bulk-prophet',
+      items: [],
+      receipt: [
+        { name: 'Ye Olde Bread', qty: 2, price: 2.49 },
+        { name: 'The Identical Bean (Can)', qty: 12, price: 1.19 },
+        { name: 'Definitely Butter', qty: 3, price: 3.79 },
+        { name: 'Generic Cola (Red Can)', qty: 18, price: 0.75 },
+        { name: 'Paper Towels', qty: 8, price: 5.49 },
+        { name: 'Not-Ella', qty: 4, price: 3.99 },
+        { name: 'Cheez-Adjacent', qty: 6, price: 2.79 },
+        { name: 'Kraff Singles', qty: 5, price: 3.49 },
+        { name: 'Mtn Dee', qty: 24, price: 1.05 },
+        { name: 'Ice (Bag)', qty: 6, price: 1.99 },
+      ],
+      // The cart is empty. The receipt is not. Where is it all.
+      correctAction: 'approve', tags: ['cursed-legal', 'empty-cart'],
+      reactionApprove: { face: 'approvedSmug', line: '(gestures at the nothing) Already in the car.' },
+      reactionFlag: { face: 'flaggedConfused', line: 'Where IS it all? Great question. It all rang up though?' },
+    });
+  }
+
   // ---------- BAIT (~10%): the complicity trap. Nothing here is dirty. ----------
   // The player brings the dirty mind. Flagging these is a false accusation.
 
@@ -311,7 +334,7 @@
       id: 'b-pickle', flavor: 'bait', customerId: 'recipe-guy',
       items, receipt: receiptOf(items), correctAction: 'approve', tags: ['bait'],
       reactionApprove: { face: 'approvedNormal', line: 'It’s for a recipe.' },
-      reactionFlag: { face: 'flaggedOffended', line: 'It’s for a RECIPE?? …it’s groceries?' },
+      reactionFlag: { face: 'flaggedOffended', line: 'It’s for a recipe. …It’s groceries?' },
     });
   }
 
@@ -324,7 +347,20 @@
       id: 'b-coconuts', flavor: 'bait', customerId: 'eye-contact-lady',
       items, receipt: receiptOf(items), correctAction: 'approve', tags: ['bait'],
       reactionApprove: { face: 'approvedNormal', line: '(nods once, slowly) Hardware. And produce.' },
-      reactionFlag: { face: 'flaggedOffended', line: 'It’s for a home project?? …it’s groceries?' },
+      reactionFlag: { face: 'flaggedOffended', line: '(stops blinking, somehow harder) …they’re groceries?' },
+    });
+  }
+
+  {
+    const items = [
+      { name: 'Eggplant', qty: 1, price: 1.29, icon: '🍆' },
+      { name: 'Peach', qty: 1, price: 0.99, icon: '🍑' },
+    ];
+    cart({
+      id: 'b-produce', flavor: 'bait', customerId: 'agg-patient',
+      items, receipt: receiptOf(items), correctAction: 'approve', tags: ['bait'],
+      reactionApprove: { face: 'approvedNormal', line: 'Ratatouille night. And a peach for after. No rush at all.' },
+      reactionFlag: { face: 'flaggedOffended', line: 'A vegetable and a fruit. …it’s groceries?' },
     });
   }
 
@@ -356,14 +392,15 @@
   // The damning one-liner pool. Predicates gate which lines a shift can earn.
   const ZINGERS = [
     // False accusations — the stat that becomes the caption.
+    // (Kept cart-agnostic: the report must never claim a cart the shift didn't have.)
     { when: (l) => l.falseAccusations > 0, text: 'One of them was innocent. You know which one.' },
-    { when: (l) => l.falseAccusations > 0, text: 'The cucumber was just a cucumber.' },
-    { when: (l) => l.falseAccusations > 0, text: 'You looked twice at the pickle. The pickle noticed.' },
+    { when: (l) => l.falseAccusations > 0, text: 'It was just groceries. It was always just groceries.' },
+    { when: (l) => l.falseAccusations > 0, text: 'You looked twice. Everybody saw you look twice.' },
     { when: (l) => l.falseAccusations > 0, text: 'Someone out there is telling this story about you at dinner.' },
     // Missed mismatches.
     { when: (l) => l.mismatchesMissed > 0, text: 'Something left this store unpaid today. It thanks you.' },
-    { when: (l) => l.mismatchesMissed > 0, text: 'Somewhere, four milks are laughing at you.' },
-    { when: (l) => l.mismatchesMissed > 0, text: 'The receipt said Targé. This has never been a Targé.' },
+    { when: (l) => l.mismatchesMissed > 0, text: 'Whatever got past you is in someone’s trunk right now, doing great.' },
+    { when: (l) => l.mismatchesMissed > 0, text: 'The register knew. You never asked the register.' },
     // The grape.
     { when: (l) => l.grapesApproved > 0, text: 'You let the grape through. The grape remembers.' },
     { when: (l) => l.grapesApproved > 0, text: 'One grape. Eleven cents. You did the right thing.' },

@@ -9,8 +9,12 @@
   const D = window.DGS_DATA;
   const S = window.DGS_SPRITES;
 
-  const REACTION_MS = 1500;
   const POOLS = { rankBands: D.RANK_BANDS, zingers: D.ZINGERS };
+
+  // Hold the reaction long enough to actually read the punchline.
+  function reactionDuration(line) {
+    return Math.min(3400, Math.max(1500, 900 + line.length * 30));
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -63,6 +67,7 @@
 
   function renderCustomer() {
     S.drawFace(el.face, currentCustomer.look, 'waiting');
+    el.face.setAttribute('aria-label', `${currentCustomer.name}, waiting`);
     el.name.textContent = currentCustomer.name;
     el.gimmick.textContent = currentCustomer.gimmick;
     el.bubble.classList.add('hidden');
@@ -163,12 +168,18 @@
 
   // ---------- flow ----------
 
+  function updateCounter(n) {
+    let text = `CUSTOMER #${n}`;
+    if (E.TENSION_MODE) text += ` · STRIKES ${E.strikes(ledger)}/3`;
+    el.counter.textContent = text;
+  }
+
   function nextCustomer() {
     hideStamp();
     currentCart = E.pickNextCart(D.CARTS, history, Math.random, E.EARLY_WEIGHTS);
     history.push(currentCart.id);
     currentCustomer = customersById[currentCart.customerId];
-    el.counter.textContent = `CUSTOMER #${ledger.customersProcessed + 1}`;
+    updateCounter(ledger.customersProcessed + 1);
     renderCustomer();
     renderCart();
     renderReceipt();
@@ -185,15 +196,24 @@
     if (locked || !currentCart) return;
     setLocked(true);
     ledger = E.applyDecision(ledger, currentCart, action);
-    el.counter.textContent = `CUSTOMER #${ledger.customersProcessed}`;
+    updateCounter(ledger.customersProcessed);
 
     const reaction = E.reactionFor(currentCart, action);
     S.drawFace(el.face, currentCustomer.look, reaction.face);
+    el.face.setAttribute('aria-label', `${currentCustomer.name}, ${reaction.face}`);
     el.bubble.textContent = reaction.line;
     el.bubble.classList.remove('hidden');
     showStamp(action);
+    // on stacked layouts the reaction plays at the top — bring it into view
+    if (window.innerWidth <= 640) window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    reactionTimer = setTimeout(nextCustomer, REACTION_MS);
+    // PRD §12 consequence 2: three strikes and the shift ends itself.
+    // (Consequence 3, the patience timer, lands with full tension mode.)
+    if (E.TENSION_MODE && E.strikes(ledger) >= 3) {
+      reactionTimer = setTimeout(() => clockOut(true), reactionDuration(reaction.line));
+      return;
+    }
+    reactionTimer = setTimeout(nextCustomer, reactionDuration(reaction.line));
   }
 
   function clockIn() {
@@ -204,10 +224,10 @@
     nextCustomer();
   }
 
-  function clockOut() {
+  function clockOut(fired) {
     clearTimeout(reactionTimer);
     lastReport = E.buildReport(ledger, Math.random, POOLS);
-    renderReport(lastReport);
+    renderReport(lastReport, fired === true);
     showScreen('report');
   }
 
@@ -223,9 +243,16 @@
     ];
   }
 
-  function renderReport(report) {
+  function renderReport(report, fired) {
     const card = el.reportCard;
     card.innerHTML = '';
+
+    if (fired) {
+      const banner = document.createElement('div');
+      banner.className = 'rc-fired';
+      banner.textContent = 'YOUR EMPLOYMENT AT CHEEP-MART HAS BEEN TERMINATED';
+      card.appendChild(banner);
+    }
 
     const head = document.createElement('div');
     head.className = 'rc-head';
@@ -423,11 +450,13 @@
   el.clockIn.addEventListener('click', clockIn);
   el.approve.addEventListener('click', () => decide('approve'));
   el.flag.addEventListener('click', () => decide('flag'));
-  el.clockOut.addEventListener('click', clockOut);
+  // wrap handlers so the MouseEvent never leaks into a boolean parameter
+  el.clockOut.addEventListener('click', () => clockOut(false));
   el.again.addEventListener('click', clockIn);
-  el.save.addEventListener('click', saveReportPNG);
+  el.save.addEventListener('click', () => saveReportPNG(false));
 
   document.addEventListener('keydown', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
     if (screens.shift.classList.contains('hidden')) return;
     if (ev.key === 'a' || ev.key === 'A') decide('approve');
     if (ev.key === 'f' || ev.key === 'F') decide('flag');

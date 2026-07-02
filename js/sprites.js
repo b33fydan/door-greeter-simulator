@@ -207,7 +207,7 @@
     const offY = Math.floor((canvas.height - cell * G) / 2);
     for (let y = 0; y < G; y++) {
       for (let x = 0; x < G; x++) {
-        if (!grid[y][x]) continue;
+        if (grid[y][x] == null) continue; // null is the empty sentinel; '#000000' is a color
         ctx.fillStyle = grid[y][x];
         ctx.fillRect(offX + x * cell, offY + y * cell, cell, cell);
       }

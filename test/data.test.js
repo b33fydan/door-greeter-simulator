@@ -66,7 +66,11 @@ test('every mismatch cart carries exactly one tell tag', () => {
 
 test('non-mismatch carts: receipt matches cart contents exactly', () => {
   for (const cart of D.CARTS.filter((c) => c.flavor !== 'mismatch')) {
-    assert.equal(itemKey(cart.items), itemKey(cart.receipt), cart.id);
+    // the empty-cart cursed cart is the sanctioned exception: nothing visible,
+    // long receipt, and it all rang up (PRD §5.3)
+    if (!cart.tags.includes('empty-cart')) {
+      assert.equal(itemKey(cart.items), itemKey(cart.receipt), cart.id);
+    }
     assert.equal(cart.storeName, 'CHEEP-MART', `${cart.id}: non-mismatch must be our store`);
   }
 });
