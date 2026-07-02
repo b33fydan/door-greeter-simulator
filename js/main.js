@@ -292,8 +292,8 @@
   }
 
   // Redraw the card on a canvas for a share-ready 1080×1350 PNG.
-  function saveReportPNG() {
-    if (!lastReport) return;
+  function saveReportPNG(dryRun) {
+    if (!lastReport) return null;
     const report = lastReport;
     const W = 1080;
     const H = 1350;
@@ -357,7 +357,12 @@
     y += 84;
 
     ctx.fillStyle = '#8c1f1d';
-    ctx.font = mono(52, 800);
+    let rankSize = 52;
+    ctx.font = mono(rankSize, 800);
+    while (ctx.measureText(report.rank).width + 120 > W - 120 && rankSize > 28) {
+      rankSize -= 2;
+      ctx.font = mono(rankSize, 800);
+    }
     const rankWidth = ctx.measureText(report.rank).width;
     ctx.save();
     ctx.translate(W / 2, y);
@@ -404,10 +409,13 @@
       return yy + lineHeight;
     }
 
+    const dataURL = canvas.toDataURL('image/png');
+    if (dryRun) return dataURL;
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
+    a.href = dataURL;
     a.download = 'cheep-mart-shift-report.png';
     a.click();
+    return dataURL;
   }
 
   // ---------- input ----------
@@ -424,4 +432,13 @@
     if (ev.key === 'a' || ev.key === 'A') decide('approve');
     if (ev.key === 'f' || ev.key === 'F') decide('flag');
   });
+
+  // Read-only handle for automated tests. Not part of the game.
+  window.DGS_DEBUG = {
+    getCart: () => currentCart,
+    getLedger: () => ({ ...ledger }),
+    getReport: () => (lastReport ? { ...lastReport } : null),
+    isLocked: () => locked,
+    renderReportPNG: () => saveReportPNG(true),
+  };
 })();
