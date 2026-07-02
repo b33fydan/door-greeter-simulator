@@ -1,0 +1,9 @@
+{
+  "name": "door-greeter-simulator",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Cheep-Mart Experience",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
